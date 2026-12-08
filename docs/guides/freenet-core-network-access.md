@@ -3,7 +3,8 @@
 This guide starts the Rust-based Freenet Core node with Nginx access from a
 private network. Nginx serves HTTP on port 8888 without a login; access is
 restricted by source IP to private-network ranges. Freenet's API is not
-published to a host port.
+published to a host port. Nginx shares the Freenet container's bridge-network
+namespace so Core sees permission requests as loopback connections.
 
 ## Prerequisites
 
@@ -33,9 +34,14 @@ docker compose logs -f freenet nginx
 
 ## Network layout
 
-- Nginx publishes TCP port 8888 and proxies to the Core API on port 8889.
-- The API port is not published to the host. Nginx and Core share the private
-  `freenet-api` Compose network.
+- Nginx shares the Freenet service's network namespace. The service remains on
+  Docker bridge networking; it does not use host networking.
+- TCP port 8888 is published on that shared namespace for Nginx. Nginx proxies
+  to the Core API at `127.0.0.1:8889`; the API port is not published to the
+  host.
+- Core's permission endpoints require a loopback client. Keeping Nginx in the
+  same network namespace is what allows `/permission/pending` and its WebSocket
+  endpoint to work without exposing the API port.
 - Core publishes UDP port 31337 for peer transport. Allow that port through the
   host firewall and forward it through the router if inbound peer connections
   are needed.
@@ -58,9 +64,10 @@ docker inspect --format '{{.State.Health.Status}}' freenet
 
 Common symptoms:
 
-- **HTTP 401 or 403:** Nginx Basic Authentication is disabled. Check the Core
-  and Nginx logs to determine whether the response comes from the Core API or
-  from another access rule.
+- **Permission routes return 403:** ensure Nginx uses
+  `network_mode: "service:freenet"` and Core binds its API to `127.0.0.1`.
+  Core deliberately rejects these routes from other containers' bridge
+  addresses.
 - **“Host header not allowed”:** ensure `FREENET_ALLOWED_HOST` exactly matches
   the browser's host and port, and keep `proxy_set_header Host $http_host` in
   `nginx/default.conf`.
