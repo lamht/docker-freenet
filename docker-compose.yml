@@ -1,3 +1,5 @@
+name: frnet-pj
+
 services:
   freenet:
     container_name: freenet
