@@ -11,6 +11,7 @@ services:
       darknetport: "12345"
       opennetport: "12346"
     ports:
+      - "8888:80"
       - "127.0.0.1:9481:9481"
       - "12345:12345/udp"
       - "12346:12346/udp"
@@ -18,27 +19,8 @@ services:
       - ./conf:/conf
       - ./data:/data
       - ./download:/download
-    expose:
-      - "80"
     networks:
       - freenet-peer
-      - freenet-proxy
-
-  nginx:
-    image: nginx:alpine
-    restart: unless-stopped
-    depends_on:
-      - freenet
-    ports:
-      - "8888:8888"
-    volumes:
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-    networks:
-      - freenet-proxy
-      - nginx-ingress
 
 networks:
   freenet-peer:
-  freenet-proxy:
-    internal: true
-  nginx-ingress:

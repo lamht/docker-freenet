@@ -1,8 +1,8 @@
 # Docker Freenet
 
 This repository runs the classic Java Freenet node (Hyphanet/Fred), not
-Freenet Core. Docker Compose places Nginx in front of FProxy for private
-network access.
+Freenet Core. The image's bundled Nginx serves FProxy directly through Docker
+port 8888.
 
 ## Start
 
@@ -14,8 +14,8 @@ docker compose up -d
 docker compose ps
 ```
 
-Open <http://host01.local:8888>. Nginx allows private-network source addresses
-without a login. The connection is unencrypted; restrict port 8888 to a
+Open <http://host01.local:8888>. The bundled Nginx allows private-network
+source addresses without a login. HTTP is unencrypted; restrict port 8888 to a
 trusted LAN and firewall it from public access.
 
 The FCP interface is available only on host loopback at port 9481. Peer
