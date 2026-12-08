@@ -11,7 +11,7 @@ services:
       WS_API_PORT: "8889"
       # The API is reachable only from Nginx over the private Compose network.
       FREENET_WS_API_ADDRESS: "::"
-      FREENET_ALLOWED_HOST: "host01.local"
+      FREENET_ALLOWED_HOST: "host01.local:8888"
       FREENET_PID_FILE: "/data/home/freenet-node.pid"
     ports:
       - "31337:31337/udp"
