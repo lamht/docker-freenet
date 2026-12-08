@@ -4,27 +4,41 @@ services:
   freenet:
     container_name: freenet
     image: ghcr.io/freenet/freenet-core:latest
-    # The node self-updates; pulling a new image is optional for routine updates.
     restart: unless-stopped
-    network_mode: host
     stop_grace_period: 45s
     environment:
-      # Keep the privileged API on loopback; Nginx exposes it on host port 8888.
+      NETWORK_PORT: "31337"
       WS_API_PORT: "8889"
+      # The API is reachable only from Nginx over the private Compose network.
+      FREENET_WS_API_ADDRESS: "::"
       FREENET_ALLOWED_HOST: "host01.local"
       FREENET_PID_FILE: "/data/home/freenet-node.pid"
+    ports:
+      - "31337:31337/udp"
+    expose:
+      - "8889"
     volumes:
       # Keep Rust Core state separate from the legacy Java node.
       - ./data/freenet-core:/data
+    networks:
+      - freenet-peer
+      - freenet-api
 
   nginx:
     image: nginx:alpine
     restart: unless-stopped
-    # Host networking lets Nginx reach Freenet's loopback-only API.
-    network_mode: host
     depends_on:
       - freenet
+    ports:
+      - "8888:8888"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro
       - ./nginx/.htpasswd:/etc/nginx/.htpasswd:ro
+    networks:
+      - freenet-api
+
+networks:
+  freenet-api:
+    internal: true
+  freenet-peer:
