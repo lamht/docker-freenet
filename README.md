@@ -1,27 +1,24 @@
 # Docker Freenet
 
-This repository provides an unofficial Docker Compose setup for Freenet. The
-current Compose configuration runs Rust-based Freenet Core behind Nginx.
+This repository runs the classic Java Freenet node (Hyphanet/Fred), not
+Freenet Core. Docker Compose places Nginx in front of FProxy for private
+network access.
 
-## Start the current Compose deployment
+## Start
 
-No certificate or password file is needed. Run these commands from the
-repository root:
+Run from the repository root:
 
 ```sh
-docker compose config --quiet
+docker compose pull
 docker compose up -d
 docker compose ps
 ```
 
-Open <http://host01.local:8888>. Nginx does not require a login; access is
-limited to private-network source addresses. Traffic is unencrypted, so use
-this only on a trusted network and restrict TCP 8888 with the host firewall.
-See the [startup guide](docs/guides/freenet-core-network-access.md) for details.
+Open <http://host01.local:8888>. Nginx allows private-network source addresses
+without a login. The connection is unencrypted; restrict port 8888 to a
+trusted LAN and firewall it from public access.
 
-## Legacy Java image
-
-The old `5nafu/freenet` Java image instructions are no longer applicable to the
-current Compose configuration. The Java image used FProxy on port 8888 and
-configured peer UDP ports through `darknetport` and `opennetport`; those
-settings do not apply to Freenet Core.
+The FCP interface is available only on host loopback at port 9481. Peer
+traffic uses UDP ports 12345 and 12346. See the
+[startup guide](docs/guides/freenet-java-network-access.md) for network and
+storage details.
