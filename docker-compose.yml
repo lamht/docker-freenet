@@ -9,8 +9,21 @@ services:
     network_mode: host
     stop_grace_period: 45s
     environment:
-      # Keep the dashboard/API on the legacy Freenet port.
-      WS_API_PORT: "8888"
+      # Keep the privileged API on loopback; Nginx exposes it on host port 8888.
+      WS_API_PORT: "8889"
+      FREENET_ALLOWED_HOST: "host01.local"
     volumes:
       # Keep Rust Core state separate from the legacy Java node.
       - ./data/freenet-core:/data
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    # Host networking lets Nginx reach Freenet's loopback-only API.
+    network_mode: host
+    depends_on:
+      - freenet
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./nginx/.htpasswd:/etc/nginx/.htpasswd:ro

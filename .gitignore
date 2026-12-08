@@ -1,2 +1,4 @@
 config
 data
+nginx/.htpasswd
+nginx/certs/
