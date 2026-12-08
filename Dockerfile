@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jdk
+FROM eclipse-temurin:17-jdk-jammy
 
 ARG freenet_build
 
@@ -12,9 +12,12 @@ EXPOSE 80 9481 ${darknetport}/udp ${opennetport}/udp
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         curl gnupg2 ca-certificates lsb-release nano net-tools openssl wget gosu && \
-    echo "deb http://nginx.org/packages/ubuntu jammy nginx" \
+    curl -fsSL https://nginx.org/keys/nginx_signing.key -o /tmp/nginx_signing.key && \
+    gpg --dearmor -o /usr/share/keyrings/nginx-archive-keyring.gpg /tmp/nginx_signing.key && \
+    chmod 644 /usr/share/keyrings/nginx-archive-keyring.gpg && \
+    rm /tmp/nginx_signing.key && \
+    echo "deb [signed-by=/usr/share/keyrings/nginx-archive-keyring.gpg] https://nginx.org/packages/ubuntu jammy nginx" \
         > /etc/apt/sources.list.d/nginx.list && \
-    curl -fsSL https://nginx.org/keys/nginx_signing.key | apt-key add - && \
     apt-get update && \
     apt-get install -y --no-install-recommends nginx && \
     apt-get clean && \
