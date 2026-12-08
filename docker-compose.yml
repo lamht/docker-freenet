@@ -36,9 +36,11 @@ services:
       - ./nginx/certs:/etc/nginx/certs:ro
       - ./nginx/.htpasswd:/etc/nginx/.htpasswd:ro
     networks:
+      - nginx-ingress
       - freenet-api
 
 networks:
   freenet-api:
     internal: true
   freenet-peer:
+  nginx-ingress:
