@@ -5,9 +5,8 @@ current Compose configuration runs Rust-based Freenet Core behind Nginx.
 
 ## Start the current Compose deployment
 
-Create the TLS certificate once by following the
-[Freenet Core startup guide](docs/guides/freenet-core-network-access.md). Then
-run these commands from the repository root:
+No certificate or password file is needed. Run these commands from the
+repository root:
 
 ```sh
 docker compose config --quiet
@@ -15,11 +14,10 @@ docker compose up -d
 docker compose ps
 ```
 
-Open <https://host01.local:8888>. Nginx does not require a login; access is
-limited to private-network source addresses. The local certificate is
-self-signed, so your browser may ask you to trust it. See the
-[startup guide](docs/guides/freenet-core-network-access.md) for network
-requirements and troubleshooting.
+Open <http://host01.local:8888>. Nginx does not require a login; access is
+limited to private-network source addresses. Traffic is unencrypted, so use
+this only on a trusted network and restrict TCP 8888 with the host firewall.
+See the [startup guide](docs/guides/freenet-core-network-access.md) for details.
 
 ## Legacy Java image
 
