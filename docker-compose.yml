@@ -3,20 +3,11 @@ name: frnet-pj
 services:
   freenet:
     container_name: freenet
-    image: thanhlam00290/freenet:latest
+    image: ghcr.io/freenet/freenet-core:latest
+    # The node self-updates; pulling a new image is optional for routine updates.
     restart: unless-stopped
-    ports:
-      - "8888:80"
-      - "9999:8888"
-      - "12345:12345/udp"
-      - "12346:12346/udp"
+    network_mode: host
+    stop_grace_period: 45s
     volumes:
-      - ./conf/1:/conf
-      - ./data/1:/data
-      - ./download/1:/download
-    environment:
-      - allowedhosts=127.0.0.1,0:0:0:0:0:0:0:1
-      - darknetport=12345
-      - opennetport=12346
-      - PUID=1000
-      - PGID=1000
+      # Keep Rust Core state separate from the legacy Java node.
+      - ./data/freenet-core:/data
