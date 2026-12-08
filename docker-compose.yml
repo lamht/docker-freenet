@@ -12,6 +12,7 @@ services:
       # Keep the privileged API on loopback; Nginx exposes it on host port 8888.
       WS_API_PORT: "8889"
       FREENET_ALLOWED_HOST: "host01.local"
+      FREENET_PID_FILE: "/data/home/freenet-node.pid"
     volumes:
       # Keep Rust Core state separate from the legacy Java node.
       - ./data/freenet-core:/data
