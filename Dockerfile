@@ -1,6 +1,11 @@
 FROM eclipse-temurin:21-jre-noble
 
 ARG freenet_build
+ARG BUILD_DATE=unknown
+ARG VCS_REF=unknown
+
+LABEL org.opencontainers.image.created=$BUILD_DATE \
+      org.opencontainers.image.revision=$VCS_REF
 
 ENV allowedhosts=127.0.0.1,0:0:0:0:0:0:0:1 \
     darknetport=12345 \
@@ -48,10 +53,13 @@ RUN set -e; \
     echo "INSTALL_PATH=/fred/" > /tmp/install_options.conf; \
     java -jar /tmp/new_installer.jar -options /tmp/install_options.conf; \
     sed -i 's#wrapper.app.parameter.1=freenet.ini#wrapper.app.parameter.1=/conf/freenet.ini#' /fred/wrapper.conf; \
+    sed -i '/--illegal-access=permit/d' /fred/wrapper.conf; \
     rm /tmp/new_installer.jar /tmp/install_options.conf; \
     echo "Build successful"; \
     echo "----------------"; \
     cat /fred/buildinfo.json
+
+RUN printf 'Image build time: %s\nImage commit: %s\n' "$BUILD_DATE" "$VCS_REF" | tee /fred/image-build-info
 
 USER root
 # HEALTHCHECK --interval=5m --timeout=3s CMD /fred/run.sh status || exit 1

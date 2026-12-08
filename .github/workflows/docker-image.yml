@@ -17,9 +17,16 @@ jobs:
       TAG: '0.${{ github.run_id }}.${{ github.run_attempt }}'
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    - name: Set image build metadata
+      id: build-meta
+      run: echo "build_date=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
     - name: Build the Docker image
-      run: 
-        docker build . --file Dockerfile --tag $DOCKER_IMAGE:$TAG --tag $DOCKER_IMAGE:latest
+      run: |
+        docker build . --file Dockerfile \
+          --tag "$DOCKER_IMAGE:$TAG" \
+          --tag "$DOCKER_IMAGE:latest" \
+          --build-arg BUILD_DATE="${{ steps.build-meta.outputs.build_date }}" \
+          --build-arg VCS_REF="${{ github.sha }}"
 
     - name: Log in to Docker Hub
       if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
