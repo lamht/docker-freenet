@@ -5,11 +5,11 @@ echo "------ HOOK START - BUILD -------"
 if [[ $IMAGE_NAME != *:* ]] || [[ $IMAGE_NAME = *:latest ]] ; then
   IMAGE_NAME=${IMAGE_NAME%:*}
   if hash wget 2>/dev/null ; then
-    export BUILD=$(wget -qO - https://api.github.com/repos/freenet/fred/releases/latest | grep 'tag_name'| cut -d'"' -f 4)
+    export BUILD=$(wget -qO - https://api.github.com/repos/hyphanet/fred/releases/latest | grep 'tag_name'| cut -d'"' -f 4)
     export SHORT_BUILD=$(echo ${BUILD}|cut -c7-)
     ADDITIONAL_OPTIONS="$ADDITIONAL_OPTIONS -t $IMAGE_NAME:latest"
   elif hash curl 2>/dev/null ; then
-    export BUILD=$(curl -so- https://api.github.com/repos/freenet/fred/releases/latest | grep 'tag_name'| cut -d'"' -f 4)
+    export BUILD=$(curl -so- https://api.github.com/repos/hyphanet/fred/releases/latest | grep 'tag_name'| cut -d'"' -f 4)
     export SHORT_BUILD=$(echo ${BUILD}|cut -c7-)
     ADDITIONAL_OPTIONS="$ADDITIONAL_OPTIONS -t $IMAGE_NAME:latest"
   else

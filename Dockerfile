@@ -11,7 +11,7 @@ EXPOSE 80 9481 ${darknetport}/udp ${opennetport}/udp
 # Install runtime dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        ca-certificates wget gosu nginx && \
+        ca-certificates openssl wget gosu nginx && \
     rm -rf /var/lib/apt/lists/*
 
 # Prepare directories and user
@@ -37,13 +37,14 @@ RUN set -e; \
     if [ -n "${freenet_build}" ]; then \
         build="${freenet_build}"; \
     else \
-        build=$(wget -qO - https://api.github.com/repos/freenet/fred/releases/latest | grep 'tag_name'| cut -d'"' -f 4); \
+        build=$(wget -qO - https://api.github.com/repos/hyphanet/fred/releases/latest | grep 'tag_name'| cut -d'"' -f 4); \
     fi; \
+    test -n "$build" || { echo "Unable to determine the latest Freenet release" >&2; exit 1; }; \
     short_build=$(echo "${build}" | cut -c7-); \
-    echo -e "build: $build\nurl: https://github.com/freenet/fred/releases/download/$build/new_installer_offline_$short_build.jar" > /fred/buildinfo.json; \
+    echo -e "build: $build\nurl: https://github.com/hyphanet/fred/releases/download/$build/new_installer_offline_$short_build.jar" > /fred/buildinfo.json; \
     echo "Building:"; \
     cat /fred/buildinfo.json; \
-    wget -O /tmp/new_installer.jar "https://github.com/freenet/fred/releases/download/$build/new_installer_offline_$short_build.jar"; \
+    wget -O /tmp/new_installer.jar "https://github.com/hyphanet/fred/releases/download/$build/new_installer_offline_$short_build.jar"; \
     echo "INSTALL_PATH=/fred/" > /tmp/install_options.conf; \
     java -jar /tmp/new_installer.jar -options /tmp/install_options.conf; \
     sed -i 's#wrapper.app.parameter.1=freenet.ini#wrapper.app.parameter.1=/conf/freenet.ini#' /fred/wrapper.conf; \
