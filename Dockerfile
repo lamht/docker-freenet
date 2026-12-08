@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jdk-jammy
+FROM eclipse-temurin:21-jre-noble
 
 ARG freenet_build
 
@@ -8,19 +8,10 @@ ENV allowedhosts=127.0.0.1,0:0:0:0:0:0:0:1 \
 
 EXPOSE 80 9481 ${darknetport}/udp ${opennetport}/udp
 
-# Install dependencies, nginx, and gosu
+# Install runtime dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        curl gnupg2 ca-certificates lsb-release nano net-tools openssl wget gosu && \
-    curl -fsSL https://nginx.org/keys/nginx_signing.key -o /tmp/nginx_signing.key && \
-    gpg --dearmor -o /usr/share/keyrings/nginx-archive-keyring.gpg /tmp/nginx_signing.key && \
-    chmod 644 /usr/share/keyrings/nginx-archive-keyring.gpg && \
-    rm /tmp/nginx_signing.key && \
-    echo "deb [signed-by=/usr/share/keyrings/nginx-archive-keyring.gpg] https://nginx.org/packages/ubuntu jammy nginx" \
-        > /etc/apt/sources.list.d/nginx.list && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends nginx && \
-    apt-get clean && \
+        ca-certificates wget gosu nginx && \
     rm -rf /var/lib/apt/lists/*
 
 # Prepare directories and user
@@ -60,8 +51,6 @@ RUN set -e; \
     echo "Build successful"; \
     echo "----------------"; \
     cat /fred/buildinfo.json
-
-ENV FREENET_VERSION=$build
 
 USER root
 # HEALTHCHECK --interval=5m --timeout=3s CMD /fred/run.sh status || exit 1
