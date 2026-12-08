@@ -8,6 +8,9 @@ services:
     restart: unless-stopped
     network_mode: host
     stop_grace_period: 45s
+    environment:
+      # Keep the dashboard/API on the legacy Freenet port.
+      WS_API_PORT: "8888"
     volumes:
       # Keep Rust Core state separate from the legacy Java node.
       - ./data/freenet-core:/data
